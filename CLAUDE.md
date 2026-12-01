@@ -29,6 +29,7 @@ Read `roadmap-and-architecture.md` for milestones and decisions. Keep it updated
 ## Workflow
 
 - Work in **small vertical slices**. Commit after each working feature with a clear message.
+- **Rebase on every change.** Before pushing, run `git fetch origin && git rebase origin/main` so the branch stays current and the history linear. Re-run the tests if the rebase pulled in changes. Push a rebased branch with `git push --force-with-lease`, never plain `--force`. Do not merge `main` into a feature branch.
 - **Verify by running, not by assuming.** After each change:
   - Run unit tests headless (GUT): `tools/run_tests.sh` (imports, then runs `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`)
   - Launch the scene to catch script and parse errors, and check the output for errors and warnings. Use a real renderer under a virtual display for rendering checks (see `roadmap-and-architecture.md`, "Tooling notes").
