@@ -21,6 +21,10 @@ func test_player_tuning_values_are_sane() -> void:
 	assert_gt(tuning.waypoint_reach_distance, 0.0)
 	assert_gte(tuning.repath_min_distance, 0.0)
 	assert_gte(tuning.facing_flip_deadzone, 0.0)
+	assert_gte(tuning.blocked_click_tolerance, 0.0)
+	assert_gt(tuning.obstacle_contact_reach, 0.0)
+	assert_gt(tuning.body_radius, 0.0)
+	assert_gte(tuning.navigation_clearance, 0.0)
 
 
 func test_player_tuning_is_not_just_script_defaults() -> void:

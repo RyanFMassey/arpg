@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/test_arena.gd" id="1_arena"]
 [ext_resource type="NavigationMesh" path="res://data/navigation/test_arena_navmesh.tres" id="2_nav"]
@@ -71,6 +71,12 @@ size = Vector3(1, 1.5, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_WallF"]
 size = Vector3(1, 1.5, 10)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_edge_x"]
+size = Vector3(62, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_edge_z"]
+size = Vector3(1, 4, 60)
+
 [node name="TestArena" type="Node3D"]
 script = ExtResource("1_arena")
 
@@ -112,12 +118,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_BoxA")
 
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxA"]
-height = 1.5
-vertices = PackedVector3Array(-2.65, 0, -2.65, -2.65, 0, 2.65, 2.65, 0, 2.65, 2.65, 0, -2.65)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
-
 [node name="BoxB" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6)
 collision_layer = 1
@@ -131,12 +131,6 @@ shape = SubResource("BoxShape3D_BoxB")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_BoxB")
-
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxB"]
-height = 1.5
-vertices = PackedVector3Array(-3.65, 0, -1.65, -3.65, 0, 1.65, 3.65, 0, 1.65, 3.65, 0, -1.65)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
 
 [node name="WallC" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
@@ -152,12 +146,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_WallC")
 
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/WallC"]
-height = 1.5
-vertices = PackedVector3Array(-1.65, 0, -4.65, -1.65, 0, 4.65, 1.65, 0, 4.65, 1.65, 0, -4.65)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
-
 [node name="BoxD" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 12)
 collision_layer = 1
@@ -171,12 +159,6 @@ shape = SubResource("BoxShape3D_BoxD")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_BoxD")
-
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxD"]
-height = 1.5
-vertices = PackedVector3Array(-2.15, 0, -2.15, -2.15, 0, 2.15, 2.15, 0, 2.15, 2.15, 0, -2.15)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
 
 [node name="BoxE" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -8)
@@ -192,12 +174,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_BoxE")
 
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxE"]
-height = 1.5
-vertices = PackedVector3Array(-2.65, 0, -2.65, -2.65, 0, 2.65, 2.65, 0, 2.65, 2.65, 0, -2.65)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
-
 [node name="Pillar" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 3)
 collision_layer = 1
@@ -211,12 +187,6 @@ shape = SubResource("BoxShape3D_Pillar")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_Pillar")
-
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/Pillar"]
-height = 1.5
-vertices = PackedVector3Array(-1.4, 0, -1.4, -1.4, 0, 1.4, 1.4, 0, 1.4, 1.4, 0, -1.4)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
 
 [node name="WallF" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -6)
@@ -232,11 +202,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 material_override = SubResource("StandardMaterial3D_obstacle")
 mesh = SubResource("BoxMesh_WallF")
 
-[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/WallF"]
-height = 1.5
-vertices = PackedVector3Array(-1.15, 0, -5.65, -1.15, 0, 5.65, 1.15, 0, 5.65, 1.15, 0, -5.65)
-affect_navigation_mesh = true
-carve_navigation_mesh = true
+[node name="Boundary" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="North" type="CollisionShape3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -30.5)
+shape = SubResource("BoxShape3D_edge_x")
+
+[node name="South" type="CollisionShape3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 30.5)
+shape = SubResource("BoxShape3D_edge_x")
+
+[node name="East" type="CollisionShape3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 2, 0)
+shape = SubResource("BoxShape3D_edge_z")
+
+[node name="West" type="CollisionShape3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 2, 0)
+shape = SubResource("BoxShape3D_edge_z")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 
