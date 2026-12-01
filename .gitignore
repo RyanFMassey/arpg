@@ -1,0 +1,4 @@
+.godot/
+*.import~
+/screenshots/
+.DS_Store
