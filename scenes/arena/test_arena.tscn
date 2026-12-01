@@ -1,6 +1,7 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/test_arena.gd" id="1_arena"]
+[ext_resource type="Resource" path="res://data/tuning/player_tuning.tres" id="8_tuning"]
 [ext_resource type="NavigationMesh" path="res://data/navigation/test_arena_navmesh.tres" id="2_nav"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="4_camera"]
@@ -79,6 +80,7 @@ size = Vector3(1, 4, 60)
 
 [node name="TestArena" type="Node3D"]
 script = ExtResource("1_arena")
+tuning = ExtResource("8_tuning")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_arena")

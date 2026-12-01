@@ -161,3 +161,13 @@ func test_narrow_gap_between_box_and_pillar_is_walkable() -> void:
 	_run_until_stopped()
 	assert_signal_emitted(_controller, "arrived")
 	assert_almost_eq(_player.global_position.z, 0.0, 0.3, "actually made it through, not stuck in the gap")
+
+
+## Guards the "commit the re-bake" rule: the navmesh saved in the repo must match tuning and geometry.
+func test_saved_navmesh_is_up_to_date() -> void:
+	var saved: NavigationMesh = ResourceLoader.load(
+		"res://data/navigation/test_arena_navmesh.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as NavigationMesh
+	var region: NavigationRegion3D = _arena.get_node("NavigationRegion3D") as NavigationRegion3D
+	var expected: String = NavArenaBaker.signature(region, _tuning)
+	assert_eq(str(saved.get_meta(NavArenaBaker.SIGNATURE_META, "")), expected,
+		"saved navmesh is stale: run tools/bake_navmesh.gd and commit data/navigation")
