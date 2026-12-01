@@ -29,6 +29,7 @@ Read `roadmap-and-architecture.md` for milestones and decisions. Keep it updated
 ## Workflow
 
 - Work in **small vertical slices**. Commit after each working feature with a clear message.
+- **Branch, then deliver to the human's machine.** Make every change on a feature branch (never directly on `main`) and push it. Then pull that branch into the human's local repo at `D:/Idea Projects/arpg` (via `device_bash` in the connected folder: `git fetch origin && git checkout <branch> && git pull`) so they can test right away. If that folder is not connected to the session, say so and ask them to add it with the folder picker. Deleting files may need `device_request_delete_permission`. When the human says they are happy, merge the branch into `main` (pull request or `git merge --no-ff` and push), then switch their local repo to `main` and pull. Do not merge without their go-ahead.
 - **Re-bake the navmesh on every relevant change, and commit it.** After moving the floor or obstacles, or changing `body_radius` / `navigation_clearance`, run `godot --headless --path . -s tools/bake_navmesh.gd` and commit `data/navigation/*.tres`, so the human can test immediately after pulling. A test fails if the saved navmesh is stale, and the arena re-bakes itself at startup as a safety net.
 - **Verify by running, not by assuming.** After each change:
   - Run unit tests headless (GUT): `tools/run_tests.sh` (imports, then runs `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`)
