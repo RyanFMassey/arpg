@@ -1,0 +1,254 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/test_arena.gd" id="1_arena"]
+[ext_resource type="NavigationMesh" path="res://data/navigation/test_arena_navmesh.tres" id="2_nav"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="4_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="5_overlay"]
+[ext_resource type="Script" path="res://scripts/input/player_input.gd" id="6_input"]
+[ext_resource type="Script" path="res://scripts/debug/debug_path_draw.gd" id="7_draw"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.12, 0.13, 0.16, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.87, 0.95, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(60, 0.2, 60)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(60, 0.2, 60)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obstacle"]
+albedo_color = Color(0.62, 0.45, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_BoxA"]
+size = Vector3(4, 1.5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxA"]
+size = Vector3(4, 1.5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_BoxB"]
+size = Vector3(6, 1.5, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxB"]
+size = Vector3(6, 1.5, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WallC"]
+size = Vector3(2, 1.5, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallC"]
+size = Vector3(2, 1.5, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_BoxD"]
+size = Vector3(3, 1.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxD"]
+size = Vector3(3, 1.5, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_BoxE"]
+size = Vector3(4, 1.5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_BoxE"]
+size = Vector3(4, 1.5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_Pillar"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_Pillar"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WallF"]
+size = Vector3(1, 1.5, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallF"]
+size = Vector3(1, 1.5, 10)
+
+[node name="TestArena" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86603, -0.40958, 0.28679, 0.00000, 0.57358, 0.81915, -0.50000, -0.70941, 0.49673, 0, 8, 0)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("2_nav")
+
+[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D"]
+collision_layer = 65
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+material_override = SubResource("StandardMaterial3D_floor")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Obstacles" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="BoxA" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/BoxA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_BoxA")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/BoxA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_BoxA")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxA"]
+height = 1.5
+vertices = PackedVector3Array(-2.65, 0, -2.65, -2.65, 0, 2.65, 2.65, 0, 2.65, 2.65, 0, -2.65)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="BoxB" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/BoxB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_BoxB")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/BoxB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_BoxB")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxB"]
+height = 1.5
+vertices = PackedVector3Array(-3.65, 0, -1.65, -3.65, 0, 1.65, 3.65, 0, 1.65, 3.65, 0, -1.65)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="WallC" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/WallC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_WallC")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/WallC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_WallC")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/WallC"]
+height = 1.5
+vertices = PackedVector3Array(-1.65, 0, -4.65, -1.65, 0, 4.65, 1.65, 0, 4.65, 1.65, 0, -4.65)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="BoxD" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 12)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/BoxD"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_BoxD")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/BoxD"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_BoxD")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxD"]
+height = 1.5
+vertices = PackedVector3Array(-2.15, 0, -2.15, -2.15, 0, 2.15, 2.15, 0, 2.15, 2.15, 0, -2.15)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="BoxE" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/BoxE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_BoxE")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/BoxE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_BoxE")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/BoxE"]
+height = 1.5
+vertices = PackedVector3Array(-2.65, 0, -2.65, -2.65, 0, 2.65, 2.65, 0, 2.65, 2.65, 0, -2.65)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="Pillar" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/Pillar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_Pillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/Pillar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_Pillar")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/Pillar"]
+height = 1.5
+vertices = PackedVector3Array(-1.4, 0, -1.4, -1.4, 0, 1.4, 1.4, 0, 1.4, 1.4, 0, -1.4)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="WallF" type="StaticBody3D" parent="NavigationRegion3D/Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Obstacles/WallF"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_WallF")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Obstacles/WallF"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_obstacle")
+mesh = SubResource("BoxMesh_WallF")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="NavigationRegion3D/Obstacles/WallF"]
+height = 1.5
+vertices = PackedVector3Array(-1.15, 0, -5.65, -1.15, 0, 5.65, 1.15, 0, 5.65, 1.15, 0, -5.65)
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_camera")]
+target = NodePath("../Player")
+
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("6_input")
+
+[node name="DebugPathDraw" type="MeshInstance3D" parent="."]
+script = ExtResource("7_draw")
+
+[node name="DebugOverlay" parent="." node_paths=PackedStringArray("move_controller", "path_draw") instance=ExtResource("5_overlay")]
+move_controller = NodePath("../Player/MoveController")
+path_draw = NodePath("../DebugPathDraw")
