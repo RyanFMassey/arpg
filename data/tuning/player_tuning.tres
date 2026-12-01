@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PlayerTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+max_speed = 8.0
+acceleration = 60.0
+deceleration = 80.0
+arrival_threshold = 0.15
+waypoint_reach_distance = 0.4
+repath_min_distance = 0.25
+facing_flip_deadzone = 0.1

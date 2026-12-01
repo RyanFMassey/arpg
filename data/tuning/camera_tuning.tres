@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CameraTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/camera_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+pitch_degrees = 50.0
+yaw_degrees = 45.0
+distance = 20.0
+use_orthographic = false
+fov_degrees = 30.0
+orthographic_size = 16.0
+follow_smoothing = 0.12
