@@ -19,7 +19,7 @@ Build one tiny, polished loop. Do not add content until this feels great.
 - [x] 3D baked navmesh + collision on a flat test arena (`scenes/arena/test_arena.tscn`); player paths around obstacles.
 - [x] Billboarded placeholder sprite, blob shadow, facing via horizontal flip (presentation observes `MoveController` signals).
 - [x] Debug overlay (F3): FPS, speed, target, nav path points (HUD text plus 3D path/target markers).
-- [x] 39 GUT tests (unit + arena integration) pass; real-renderer arena run has no errors or warnings.
+- [x] 64 GUT tests (unit + arena integration) pass; real-renderer arena run has no errors or warnings.
 - [ ] **Done when:** movement feels responsive (near-instant start/stop, no input lag). **Human to confirm by playtesting and tuning.**
 
 Default tuning (all in `data/tuning/`): max speed 8.0 m/s, acceleration 60, deceleration 80, arrival threshold 0.15 m, waypoint reach 0.4 m, repath distance 0.25 m, body radius 0.3 m, navigation clearance 0.1 m, blocked-click tolerance 0.3 m, obstacle contact reach 0.5 m; camera pitch 50, yaw 45, distance 20, perspective FOV 30, follow smoothing 0.12 s.
