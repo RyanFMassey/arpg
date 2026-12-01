@@ -4,6 +4,7 @@ extends GutTest
 
 const ARENA_SCENE: String = "res://scenes/arena/test_arena.tscn"
 const DELTA: float = 1.0 / 60.0
+const MAX_SYNC_FRAMES: int = 60
 ## Footprint of BoxA in the arena (x 4..8, z -2..2).
 const BOX_A: Rect2 = Rect2(4.0, -2.0, 4.0, 4.0)
 ## Player capsule radius; paths must keep at least this far from the box.
@@ -19,9 +20,12 @@ func before_each() -> void:
 	add_child_autofree(_arena)
 	_player = _arena.get_node("Player") as CharacterBody3D
 	_controller = _arena.get_node("Player/MoveController") as MoveController
-	# Let the navigation map synchronise with the baked region.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	# Wait until the baked region is registered and queries return a path.
+	for i: int in range(MAX_SYNC_FRAMES):
+		await get_tree().physics_frame
+		if not _path_to(Vector3(12.0, 0.0, 0.0)).is_empty():
+			break
+	assert_false(_path_to(Vector3(12.0, 0.0, 0.0)).is_empty(), "navigation map synced")
 
 
 func _path_to(point: Vector3) -> PackedVector3Array:

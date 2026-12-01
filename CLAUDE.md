@@ -1,6 +1,6 @@
 # CLAUDE.md: ARPG project instructions for agents
 
-Isometric ARPG (Diablo / Path of Exile / Hades feel) built in **Godot 4** with **GDScript**.
+Isometric ARPG (Diablo / Path of Exile / Hades feel) built in **Godot 4.7.2** with **GDScript**.
 Visuals: 2D billboarded sprites in a real 3D world, viewed through a fixed-angle camera.
 Primary goal right now: **fast, snappy, responsive combat feel.** Desktop first; mobile port later, so do not paint the project into a desktop-only corner.
 
@@ -31,7 +31,7 @@ Read `roadmap-and-architecture.md` for milestones and decisions. Keep it updated
 - Work in **small vertical slices**. Commit after each working feature with a clear message.
 - **Verify by running, not by assuming.** After each change:
   - Run unit tests headless (GUT): `tools/run_tests.sh` (imports, then runs `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`)
-  - Launch the scene to catch script and parse errors, and check the output for errors and warnings. Prefer a real renderer under a virtual display (see `roadmap-and-architecture.md`, "Tooling notes"); headless dummy-renderer output has known engine noise.
+  - Launch the scene to catch script and parse errors, and check the output for errors and warnings. Use a real renderer under a virtual display for rendering checks (see `roadmap-and-architecture.md`, "Tooling notes").
   - Where visuals matter, capture a screenshot (`tools/screenshot.gd`) and inspect it.
 - Write tests for logic that can be tested without a renderer: damage calculation, health, cooldowns, input buffering, cancel windows, drop tables.
 - **You cannot judge game feel.** Do not claim something "feels good." Expose it as tuning data, state the defaults chosen, and let the human playtest.

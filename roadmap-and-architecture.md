@@ -1,8 +1,8 @@
-# ARPG: Roadmap & Architecture (v0.2)
+# ARPG: Roadmap & Architecture (v0.3)
 
 ## Decisions so far
 - **Genre:** Isometric ARPG (Diablo / Path of Exile / Hades feel). Fast, snappy combat.
-- **Engine:** Godot 4.3 (text-based scenes/resources, headless runs, agent-friendly, mobile export).
+- **Engine:** Godot 4.7.2 (migrated from 4.3 after Milestone 1; GUT upgraded to 9.7.1 because 9.3.0 clashes with 4.7's native `Logger` class). Text-based scenes/resources, headless runs, agent-friendly, mobile export.
 - **Renderer:** GL Compatibility (chosen in Milestone 1: widest mobile support, and runs under software GL for screenshots). Revisit if we need Forward+/Mobile features.
 - **Visual approach ("B"):** 2D sprites (billboarded) in a real 3D world, fixed-angle camera. Real 3D movement, collision and navmesh.
 - **Code authorship:** Mostly agent-written. Human focus: playtesting and feel tuning.
@@ -72,13 +72,14 @@ CLAUDE.md       agent instructions and conventions
 
 ## Tooling notes
 - Tests: `tools/run_tests.sh` (set `GODOT=/path/to/godot` if not on PATH). Run it once to import on a fresh checkout.
-- **Godot 4.3 headless dummy-renderer bug:** every primitive mesh logs `ERROR: Parameter "m" is null ... mesh_get_surface_count` in `--headless` runs (reproducible in an empty project). It is engine noise, not a project error. To check a scene for real errors, run with a real renderer under a virtual display:
+- Headless runs are clean on 4.7.2 (the 4.3 dummy-renderer `mesh_get_surface_count` noise is gone). A real renderer under a virtual display is still needed for screenshots and for catching rendering errors:
   `xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --audio-driver Dummy --quit-after 120`
   (a V-Sync warning is expected under Xvfb).
+- Navigation tests wait until a real path query succeeds; on first load the nav map needs several physics frames before the baked region is usable.
 - Screenshot: `xvfb-run ... godot --path . --rendering-driver opengl3 --audio-driver Dummy -s tools/screenshot.gd -- screenshots/arena.png`.
 
 ## Known limitations / follow-ups
-- Godot 4.3 has no 3D physics interpolation (added in 4.4). At display refresh rates above 60 Hz the player may look slightly steppy. Options: upgrade to 4.4+, raise physics tick rate, or interpolate in presentation.
+- 3D physics interpolation is available in 4.7 (`physics/common/physics_interpolation`) but not enabled yet. At display refresh rates above 60 Hz the player may look slightly steppy. To try it: enable the setting, set the camera rig's `physics_interpolation_mode` to Off, and follow `target.get_global_transform_interpolated().origin`. Needs a playtest on a high-refresh display.
 - No stuck detection: if physics blocks the player against something the navmesh does not account for, it will not re-path on its own.
 - Tall obstacles occlude the player at this camera angle; test arena obstacles are 1.5 m. Occlusion handling (fade/outline) is future work.
 - Navmesh paths contain some collinear points; harmless, could be simplified.
