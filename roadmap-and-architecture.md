@@ -1,4 +1,4 @@
-# ARPG: Roadmap & Architecture (v0.3)
+# ARPG: Roadmap & Architecture (v0.5)
 
 ## Decisions so far
 - **Genre:** Isometric ARPG (Diablo / Path of Exile / Hades feel). Fast, snappy combat.
@@ -19,10 +19,10 @@ Build one tiny, polished loop. Do not add content until this feels great.
 - [x] 3D baked navmesh + collision on a flat test arena (`scenes/arena/test_arena.tscn`); player paths around obstacles.
 - [x] Billboarded placeholder sprite, blob shadow, facing via horizontal flip (presentation observes `MoveController` signals).
 - [x] Debug overlay (F3): FPS, speed, target, nav path points (HUD text plus 3D path/target markers).
-- [x] 39 GUT tests (unit + arena integration) pass; real-renderer arena run has no errors or warnings.
+- [x] 74 GUT tests (unit + arena integration) pass; real-renderer arena run has no errors or warnings.
 - [ ] **Done when:** movement feels responsive (near-instant start/stop, no input lag). **Human to confirm by playtesting and tuning.**
 
-Default tuning (all in `data/tuning/`): max speed 8.0 m/s, acceleration 60, deceleration 80, arrival threshold 0.15 m, waypoint reach 0.4 m, repath distance 0.25 m; camera pitch 50, yaw 45, distance 20, perspective FOV 30, follow smoothing 0.12 s.
+Default tuning (all in `data/tuning/`): max speed 8.0 m/s, acceleration 60, deceleration 80, arrival threshold 0.15 m, waypoint reach 0.4 m, repath distance 0.25 m, body radius 0.3 m, navigation clearance 0.1 m, blocked-click tolerance 0.3 m, obstacle contact reach 0.5 m; camera pitch 50, yaw 45, distance 20, perspective FOV 30, follow smoothing 0.12 s.
 
 ### Milestone 2: Attack
 - One basic attack and one dash/dodge.
@@ -66,7 +66,8 @@ CLAUDE.md       agent instructions and conventions
 ## Architecture notes from Milestone 1
 - **Movement:** `MoveController` queries `NavigationServer3D` directly (no `NavigationAgent3D`), follows waypoints with accel/decel, and caps speed by braking distance (`sqrt(2*decel*remaining)`) so it stops at the arrival ring without overshoot. `CharacterBody3D` uses floating motion mode.
 - **Held-move re-pathing:** `set_target` ignores shifts smaller than `repath_min_distance`; velocity is carried over, so turns are smoothed by acceleration only.
-- **Navmesh:** baked from the `walkable`-layer floor only. Obstacles are `NavigationObstacle3D` carvers inflated by 0.65 m (agent radius plus margin), so tops are not walkable and the 0.4 m capsule fits. Re-bake after moving obstacles: `godot --headless --path . -s tools/bake_navmesh.gd`.
+- **Blocked clicks (contact stop):** a click that is not on the walkable area (inside an obstacle, or past the arena edge) does not snap to the nearest navmesh point. `ContactPathPlanner` walks the navmesh to the last walkable point on the straight line toward the click, then adds a short final leg (`obstacle_contact_reach`) into the obstacle. On that leg the player runs at full speed with no braking and stops when it touches an upright surface (`MoveController` ignores floor contacts). Arena edges are invisible colliders, so they behave like walls.
+- **Hitbox and navmesh share one number:** `body_radius` (tuning) sizes the capsule via the `BodyShape` component, and `tools/bake_navmesh.gd` derives the navmesh margin (`body_radius + navigation_clearance`) from it. Obstacles are carved with rounded footprints (`NavFootprint`), so a gap is walkable when it is wider than about `2 * (body_radius + navigation_clearance)` (0.8 m by default), and diagonal gaps are not sealed by square corners. **Re-bake and commit after changing either value or moving obstacles:** `godot --headless --path . -s tools/bake_navmesh.gd`. The bake (`NavArenaBaker`) stores a signature of its inputs in the navmesh resource; a test fails if the committed navmesh is stale, and the arena re-bakes itself at startup (in memory, with a console note) if you change tuning or geometry without re-baking, so you can test immediately. The floor is baked from `walkable`-layer colliders only, so obstacle tops are not walkable.
 - **Ground picking:** `PlayerInput` intersects the camera ray with a plane at `ground_height`, not physics.
 - **Intent signals** (`move_to`, `stop`) are imperative, an exception to the past-tense signal rule.
 
@@ -81,6 +82,7 @@ CLAUDE.md       agent instructions and conventions
 ## Known limitations / follow-ups
 - 3D physics interpolation is available in 4.7 (`physics/common/physics_interpolation`) but not enabled yet. At display refresh rates above 60 Hz the player may look slightly steppy. To try it: enable the setting, set the camera rig's `physics_interpolation_mode` to Off, and follow `target.get_global_transform_interpolated().origin`. Needs a playtest on a high-refresh display.
 - No stuck detection: if physics blocks the player against something the navmesh does not account for, it will not re-path on its own.
+- The billboard sprite is a flat quad, so it visibly clips into box corners when the player stands very close to them.
 - Tall obstacles occlude the player at this camera angle; test arena obstacles are 1.5 m. Occlusion handling (fade/outline) is future work.
 - Navmesh paths contain some collinear points; harmless, could be simplified.
 

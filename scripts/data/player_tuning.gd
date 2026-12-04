@@ -16,3 +16,13 @@ extends Resource
 @export_range(0.0, 2.0, 0.01, "or_greater") var repath_min_distance: float = 0.2
 ## Screen-space horizontal speed (m/s) below which the sprite keeps its current flip.
 @export_range(0.0, 5.0, 0.01, "or_greater") var facing_flip_deadzone: float = 0.1
+## A click this close (m) to the walkable area counts as reachable. Farther means blocked.
+@export_range(0.0, 2.0, 0.01, "or_greater") var blocked_click_tolerance: float = 0.1
+## For a blocked click, how far past the last walkable point the player keeps pushing (m).
+## Must exceed the gap between the navmesh edge and the obstacle for contact to happen.
+@export_range(0.0, 3.0, 0.01, "or_greater") var obstacle_contact_reach: float = 0.1
+## Radius of the player's collision capsule (m). Smaller lets the player fit through tighter gaps.
+## Re-bake the navmesh after changing it (tools/bake_navmesh.gd).
+@export_range(0.1, 1.0, 0.01, "or_greater") var body_radius: float = 0.1
+## Extra navmesh margin kept around obstacles beyond the body radius (m).
+@export_range(0.0, 1.0, 0.01, "or_greater") var navigation_clearance: float = 0.0

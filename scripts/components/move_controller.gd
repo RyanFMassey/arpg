@@ -16,6 +16,12 @@ signal arrived
 ## Movement was cancelled before arriving.
 signal stopped
 
+## Collisions whose surface normal is steeper than this (|y|) are floor or ceiling, not obstacles.
+const FLOOR_NORMAL_LIMIT: float = 0.5
+
+## A surface whose normal has a vertical part below this is a wall, not floor or ceiling.
+const WALL_NORMAL_MAX_Y: float = 0.5
+
 @export var tuning: PlayerTuning
 ## Body to drive. Defaults to the parent when it is a CharacterBody3D.
 @export var body: CharacterBody3D
@@ -26,6 +32,8 @@ var target: Vector3 = Vector3.ZERO
 var has_target: bool = false
 
 var _requested_point: Vector3 = Vector3.ZERO
+## The path ends in a leg that pushes into an obstacle and stops on contact.
+var _pushing: bool = false
 var _last_emitted_velocity: Vector3 = Vector3.ZERO
 
 
@@ -40,6 +48,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	body.velocity = step(body.global_position, body.velocity, delta)
 	body.move_and_slide()
+	if is_contact_stop(_touching_obstacle()):
+		stop()
 	if body.velocity != _last_emitted_velocity:
 		_last_emitted_velocity = body.velocity
 		velocity_changed.emit(body.velocity)
@@ -50,12 +60,14 @@ func set_target(point: Vector3) -> void:
 	if has_target and _flat(point - _requested_point).length() < tuning.repath_min_distance:
 		return
 	var map: RID = body.get_world_3d().navigation_map
-	set_path(NavigationServer3D.map_get_path(map, body.global_position, point, true))
+	var plan: ContactPathPlanner.Plan = ContactPathPlanner.plan(map, body.global_position, point, tuning)
+	set_path(plan.points, plan.pushes_into_obstacle)
 	_requested_point = point
 
 
 ## Accept a ready-made waypoint list (also the seam used by unit tests).
-func set_path(points: PackedVector3Array) -> void:
+## `pushes_into_obstacle` marks the final leg as one that stops on contact.
+func set_path(points: PackedVector3Array, pushes_into_obstacle: bool = false) -> void:
 	if points.is_empty() or _path_length(points, 0, points[0]) <= tuning.arrival_threshold:
 		stop()
 		return
@@ -63,6 +75,7 @@ func set_path(points: PackedVector3Array) -> void:
 	waypoint_index = 0
 	target = points[points.size() - 1]
 	has_target = true
+	_pushing = pushes_into_obstacle
 	target_changed.emit(target)
 	path_changed.emit(waypoints)
 
@@ -84,17 +97,44 @@ func step(position: Vector3, current_velocity: Vector3, delta: float) -> Vector3
 	if has_target:
 		var direction: Vector3 = _flat(waypoints[waypoint_index] - position).normalized()
 		var remaining: float = _path_length(waypoints, waypoint_index, position)
-		desired = direction * minf(tuning.max_speed, braking_speed(remaining))
+		var speed_limit: float = tuning.max_speed
+		if not _pushing:
+			speed_limit = minf(speed_limit, braking_speed(remaining))
+		desired = direction * speed_limit
 	var rate: float = tuning.deceleration
 	if desired.length() >= flat_velocity.length():
 		rate = tuning.acceleration
 	return flat_velocity.move_toward(desired, rate * delta)
 
 
+func _touching_obstacle() -> bool:
+	for i: int in range(body.get_slide_collision_count()):
+		if absf(body.get_slide_collision(i).get_normal().y) < FLOOR_NORMAL_LIMIT:
+			return true
+	return false
+
+
+## True when touching something should end the move: only on the final contact leg.
+func is_contact_stop(collided: bool) -> bool:
+	return collided and _on_contact_leg()
+
+
 ## Highest speed from which deceleration can still stop at the arrival ring.
 func braking_speed(remaining_distance: float) -> float:
 	var usable: float = maxf(remaining_distance - tuning.arrival_threshold, 0.0)
 	return sqrt(2.0 * tuning.deceleration * usable)
+
+
+func _on_contact_leg() -> bool:
+	return _pushing and has_target and waypoint_index == waypoints.size() - 1
+
+
+## True when the last slide hit something upright. The floor does not count.
+func _touching_wall() -> bool:
+	for i: int in range(body.get_slide_collision_count()):
+		if absf(body.get_slide_collision(i).get_normal().y) < WALL_NORMAL_MAX_Y:
+			return true
+	return false
 
 
 func _advance_waypoints(position: Vector3) -> void:
@@ -113,6 +153,7 @@ func _advance_waypoints(position: Vector3) -> void:
 
 func _clear_path() -> void:
 	has_target = false
+	_pushing = false
 	waypoints = PackedVector3Array()
 	waypoint_index = 0
 	path_changed.emit(waypoints)

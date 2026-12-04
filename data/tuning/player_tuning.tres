@@ -11,3 +11,7 @@ arrival_threshold = 0.15
 waypoint_reach_distance = 0.4
 repath_min_distance = 0.25
 facing_flip_deadzone = 0.1
+blocked_click_tolerance = 0.3
+obstacle_contact_reach = 0.5
+body_radius = 0.3
+navigation_clearance = 0.1

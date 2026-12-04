@@ -153,3 +153,41 @@ func test_new_path_replaces_old_one() -> void:
 	_controller.set_path(PackedVector3Array([Vector3.ZERO, Vector3(0.0, 0.0, -8.0)]))
 	assert_eq(_controller.target, Vector3(0.0, 0.0, -8.0))
 	assert_eq(_controller.waypoint_index, 0)
+
+
+func test_contact_leg_does_not_brake_for_the_invisible_end_point() -> void:
+	var points: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3(1.0, 0.0, 0.0)])
+	_controller.set_path(points, true)
+	var velocity: Vector3 = _controller.step(Vector3(0.5, 0.0, 0.0), Vector3(10.0, 0.0, 0.0), DELTA)
+	assert_almost_eq(velocity.x, 10.0, 0.001, "keeps full speed toward the wall")
+
+
+func test_normal_path_still_brakes_near_the_end() -> void:
+	var points: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3(1.0, 0.0, 0.0)])
+	_controller.set_path(points, false)
+	var velocity: Vector3 = _controller.step(Vector3(0.5, 0.0, 0.0), Vector3(10.0, 0.0, 0.0), DELTA)
+	assert_lt(velocity.x, 10.0)
+
+
+func test_contact_stop_only_on_final_leg_of_a_contact_path() -> void:
+	var points: PackedVector3Array = PackedVector3Array([
+		Vector3.ZERO, Vector3(5.0, 0.0, 0.0), Vector3(5.5, 0.0, 0.0)])
+	_controller.set_path(points, true)
+	assert_false(_controller.is_contact_stop(true), "still on the walkable part: grazing a corner is fine")
+	_controller.waypoint_index = 2
+	assert_true(_controller.is_contact_stop(true))
+	assert_false(_controller.is_contact_stop(false), "no collision, no stop")
+
+
+func test_contact_stop_never_applies_to_normal_paths() -> void:
+	_controller.set_path(_straight_path(10.0), false)
+	_controller.waypoint_index = 1
+	assert_false(_controller.is_contact_stop(true))
+
+
+func test_stop_clears_contact_mode() -> void:
+	_controller.set_path(_straight_path(10.0), true)
+	_controller.stop()
+	_controller.set_path(_straight_path(10.0), false)
+	_controller.waypoint_index = 1
+	assert_false(_controller.is_contact_stop(true))
